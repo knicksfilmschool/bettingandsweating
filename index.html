@@ -10,11 +10,12 @@
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
 :root{
-  --blue:#006BB6; --orange:#F58426; --silver:#BEC0C2; --white:#FFFFFF;
-  --navy:#004A80;            /* deeper Knicks blue for bars on top of the banner */
-  --orange-ink:#B85A0E;      /* readable orange for text on white */
-  --ink:#10202E; --mute:#5C6670; --paper:var(--white); --page:#EEF1F4; --rule:#D5D8DB;
-  --win-bg:#FDE6D2; --loss-bg:#E7E8E9; --push-bg:#F1F2F3; --pending:var(--silver);
+  /* Knicks Icon jersey: royal blue body, orange lettering, white piping */
+  --blue:#1D428A; --orange:#F05A28; --silver:#C3CDE3; --white:#FFFFFF;
+  --navy:#0E2A63;            /* deeper royal for the bar under the banner */
+  --orange-ink:#C2410C;      /* readable orange for text on white */
+  --ink:#0F1B33; --mute:#55627A; --paper:var(--white); --page:#EEF2F8; --rule:#D3DAE6;
+  --win-bg:#FDE3D8; --loss-bg:#E4E9F2; --push-bg:#F0F3F8; --pending:var(--silver);
   --pos:var(--blue); --neg:var(--orange-ink);
   --cond:"Barlow Condensed","Arial Narrow","Roboto Condensed",Arial,sans-serif;
   --body:"Barlow","Helvetica Neue",Arial,sans-serif;
@@ -25,9 +26,9 @@
 }
 @media (prefers-color-scheme: dark){
   :root{
-    --ink:#EEF2F6; --mute:#A3ACB5; --paper:#12263A; --page:#0A1826; --rule:#28405A;
-    --win-bg:#4A2A10; --loss-bg:#22344A; --push-bg:#1B3045; --pending:#4C5A68;
-    --pos:#5FB3F0; --neg:var(--orange); --orange-ink:var(--orange);
+    --ink:#EEF2FA; --mute:#A6B1C8; --paper:#13224A; --page:#0A1530; --rule:#263A6A;
+    --win-bg:#4A2112; --loss-bg:#1E2E55; --push-bg:#19284C; --pending:#44547A;
+    --pos:#7FA6F0; --neg:#FF7A4D; --orange-ink:#FF7A4D;
     color-scheme:dark;
   }
 }
@@ -38,16 +39,17 @@ body{margin:0;background:var(--page);color:var(--ink);font-family:var(--body);fo
 .wrap{max-width:1080px;margin:0 auto;padding:0 20px}
 
 /* Banner: mirrors the sheet */
-.banner{background:var(--blue);color:var(--white);border-bottom:6px solid var(--orange)}
+.banner{background:var(--blue);color:var(--white);border-bottom:6px solid var(--orange);box-shadow:inset 0 -3px 0 var(--white)}  /* white piping over orange trim */
 .banner .wrap{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:12px;padding-top:28px;padding-bottom:18px}
-.banner h1{font-family:var(--cond);font-weight:800;font-size:clamp(44px,9vw,96px);line-height:.88;letter-spacing:.01em;margin:0;text-transform:uppercase}
+.banner h1{font-family:var(--cond);font-weight:800;font-size:clamp(44px,9vw,96px);line-height:.88;letter-spacing:.01em;margin:0;text-transform:uppercase;
+  color:var(--orange);-webkit-text-stroke:3px var(--white);paint-order:stroke fill}  /* orange with a white outline, like the NEW YORK wordmark */
 .banner p{margin:8px 0 0;font-weight:600;font-size:15px}
 .banner .side{display:flex;align-items:center;gap:12px;font-size:14px}
 button,select,input{font:inherit}
 .btn{background:var(--orange);color:var(--white);border:0;padding:9px 16px;font-family:var(--cond);font-weight:700;font-size:17px;letter-spacing:.02em;cursor:pointer}
-.btn:hover{background:#DD7116}
+.btn:hover{background:#D84B1C}
 
-.crew{background:var(--navy);color:var(--white)}
+.crew{background:var(--navy);color:var(--white);border-top:3px solid var(--white)}
 .crew .wrap{display:flex;flex-wrap:wrap;gap:6px 34px;align-items:baseline;padding-top:14px;padding-bottom:14px}
 .crew b{font-family:var(--cond);font-weight:800;font-size:30px;line-height:1}
 .crew span{font-size:14px;color:var(--silver);margin-left:6px}
@@ -89,7 +91,7 @@ tr.first td{background:color-mix(in srgb,var(--orange) 14%,var(--paper))}
 .game{background:var(--paper);border:1px solid var(--rule);margin-bottom:16px}
 .ghead{background:var(--blue);color:var(--white);display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 16px;padding:10px 14px;align-items:baseline}
 .ghead h3{margin:0;font-family:var(--cond);font-weight:800;font-size:24px;line-height:1.05}
-.ghead .meta{font-size:14px;color:#DCE6EF}
+.ghead .meta{font-size:14px;color:#D6DEF0}
 .ghead .meta b{color:var(--white);font-family:var(--cond);font-size:20px;margin-left:4px}
 .meter{display:flex;gap:4px;padding:10px 14px 4px}
 .meter div{height:12px;display:flex;gap:2px}
@@ -142,7 +144,7 @@ footer{color:var(--mute);font-size:13px;padding:10px 0 40px}
 
   <section>
     <h2>Leaderboard</h2>
-    <p class="sub">Ranked by points. Click any column to sort. Profit is in units, risking 1 unit on every pick at the listed odds (boosted odds when taken).</p>
+    <p class="sub">Ranked by points. Click any column to sort. Profit is in units, risking 1 unit on every pick (0.25 units on the parlay) at the listed odds (boosted odds when taken).</p>
     <div class="scroll"><table id="board"></table></div>
   </section>
 
@@ -174,10 +176,14 @@ const SHEET_ID = '1u7H8zMQtrmrYMVfyb1FomoXYJBe9ghDcURZK82qWPL0';
 const TAB = 'Responses';
 const CSV_URL = '';      // optional: a "Publish to web" CSV link, used instead of SHEET_ID
 const STAKE = 1;         // units risked per pick (profit and loss show in units)
+const SEG_STAKE = { Parlay: 0.25 };   // segments risking less than STAKE (the 3 pt parlay / Squad Bet risks 0.25u)
+const stakeFor = key => SEG_STAKE[key] ?? STAKE;
 /* ========================================== */
 
 const CREW = ['Andrew', 'Jeff', 'Jon', 'Mensa', 'Shawn'];
-const COLORS = { Andrew: '#006BB6', Jeff: '#F58426', Jon: '#8E9194', Mensa: '#003A66', Shawn: '#C2610F' };
+// Jersey palette. Andrew's royal lightens in dark mode so it shows on the navy background.
+const DARK_UI = window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches;
+const COLORS = { Andrew: DARK_UI ? '#6F95E8' : '#1D428A', Jeff: '#F05A28', Jon: '#8A96AE', Mensa: DARK_UI ? '#E6ECF8' : '#5B8DEF', Shawn: '#B8461C' };
 const DASHED = ['Mensa', 'Shawn']; // second blue and second orange get dashed lines
 const GAMES = [
   "10/20 vs Philadelphia 76ers",
@@ -264,7 +270,7 @@ const GAMES = [
   "4/11 vs Indiana Pacers"
 ];
 const SEGMENTS = [
-  { key: 'Knicks Game',  label: 'Spread, ML or total', pts: 1 },
+  { key: 'Knicks Game',  label: 'Spread, ML or Total', pts: 1 },
   { key: 'Opp Bet',      label: 'Opp bet',             pts: 2 },
   { key: 'Parlay',       label: 'Parlay',              pts: 3 },
   { key: 'Home Run',     label: 'Home run',            pts: 4 },
@@ -388,10 +394,10 @@ function describe(f, ctx) {
   return s;
 }
 
-function profitFor(result, odds) {
-  if (result === 'loss') return -STAKE;
+function profitFor(result, odds, stake = STAKE) {
+  if (result === 'loss') return -stake;
   if (result !== 'win' || odds == null) return 0;
-  return odds > 0 ? STAKE * odds / 100 : STAKE * 100 / Math.abs(odds);
+  return odds > 0 ? stake * odds / 100 : stake * 100 / Math.abs(odds);
 }
 
 function readPick(r, seg, ctx) {
@@ -433,7 +439,7 @@ function readPick(r, seg, ctx) {
   const raw = g(r, 'Result: ' + p).toLowerCase();
   const result = ['win', 'loss', 'push', 'void'].includes(raw) ? raw : (text || odds != null ? 'pending' : 'empty');
   return { seg, text, sport, odds, boost, eff, result,
-    pts: result === 'win' ? seg.pts : 0, profit: profitFor(result, eff) };
+    stake: stakeFor(p), pts: result === 'win' ? seg.pts : 0, profit: profitFor(result, eff, stakeFor(p)) };
 }
 
 function buildGames(rows) {
@@ -460,10 +466,11 @@ function buildGames(rows) {
 }
 
 /* ---------- stats ---------- */
-function blank() { return { games: 0, pts: 0, w: 0, l: 0, p: 0, profit: 0 }; }
+function blank() { return { games: 0, pts: 0, w: 0, l: 0, p: 0, profit: 0, risk: 0 }; }
 function add(s, pk) {
   if (pk.result === 'win') s.w++; else if (pk.result === 'loss') s.l++; else if (pk.result === 'push' || pk.result === 'void') s.p++; else return;
   s.pts += pk.pts; s.profit += pk.profit;
+  if (pk.result === 'win' || pk.result === 'loss') s.risk += pk.stake;   // units at risk on decided picks, for ROI
 }
 function stats() {
   const players = Object.fromEntries(CREW.map(n => [n, blank()]));
@@ -487,7 +494,7 @@ const BOARD_COLS = [
   { key: 'record', label: 'Record',       dir: -1, num: true, val: s => s.w - s.l + s.w / 1000 },
   { key: 'win',    label: 'Win %',        dir: -1, num: true, val: s => s.w + s.l ? s.w / (s.w + s.l) : null },
   { key: 'profit', label: 'Profit',       dir: -1, num: true, val: s => s.profit },
-  { key: 'roi',    label: 'ROI',          dir: -1, num: true, val: s => s.w + s.l ? s.profit / ((s.w + s.l) * STAKE) : null }
+  { key: 'roi',    label: 'ROI',          dir: -1, num: true, val: s => s.risk ? s.profit / s.risk : null }
 ];
 state.sort = { key: 'pts', dir: -1 };
 
@@ -539,7 +546,7 @@ function render() {
         <td class="num">${s.games ? (s.pts / s.games).toFixed(1) : '–'}</td>
         <td class="num">${s.w}-${s.l}-${s.p}</td><td class="num">${pct(s.w, dec)}</td>
         <td class="num ${cls(s.profit)}">${money(s.profit)}</td>
-        <td class="num ${cls(s.profit)}">${dec ? Math.round((s.profit / (dec * STAKE)) * 100) + '%' : '–'}</td></tr>`;
+        <td class="num ${cls(s.profit)}">${s.risk ? Math.round((s.profit / s.risk) * 100) + '%' : '–'}</td></tr>`;
     }).join('') + '</tbody>';
 
   $('segments').innerHTML =
