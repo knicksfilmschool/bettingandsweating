@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>KFS Betting & Sweating 2026-27 | Knicks Film School</title>
+<title>KFS Betting & Sweating 2026-27</title>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🏀</text></svg>">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -370,6 +370,57 @@ function readFields(r, p) {
   };
 }
 
+/* Team abbreviations for out-of-town player props, so A. Thompson (HOU) and A. Thompson (DET) read differently.
+   Matched by nickname within the pick's sport ("Rockets" or "Houston Rockets" both work).
+   A team not on these lists shows as typed. */
+const TEAM_ABBR = {
+  NBA: { hawks: 'ATL', celtics: 'BOS', nets: 'BKN', hornets: 'CHA', bulls: 'CHI', cavaliers: 'CLE', cavs: 'CLE',
+    mavericks: 'DAL', mavs: 'DAL', nuggets: 'DEN', pistons: 'DET', warriors: 'GSW', rockets: 'HOU', pacers: 'IND',
+    clippers: 'LAC', lakers: 'LAL', grizzlies: 'MEM', heat: 'MIA', bucks: 'MIL', timberwolves: 'MIN', wolves: 'MIN',
+    pelicans: 'NOP', knicks: 'NYK', thunder: 'OKC', magic: 'ORL', '76ers': 'PHI', sixers: 'PHI', suns: 'PHX',
+    'trail blazers': 'POR', blazers: 'POR', kings: 'SAC', spurs: 'SAS', raptors: 'TOR', jazz: 'UTA', wizards: 'WAS' },
+  NFL: { cardinals: 'ARI', falcons: 'ATL', ravens: 'BAL', bills: 'BUF', panthers: 'CAR', bears: 'CHI', bengals: 'CIN',
+    browns: 'CLE', cowboys: 'DAL', broncos: 'DEN', lions: 'DET', packers: 'GB', texans: 'HOU', colts: 'IND',
+    jaguars: 'JAX', jags: 'JAX', chiefs: 'KC', raiders: 'LV', chargers: 'LAC', rams: 'LAR', dolphins: 'MIA',
+    vikings: 'MIN', patriots: 'NE', pats: 'NE', saints: 'NO', giants: 'NYG', jets: 'NYJ', eagles: 'PHI',
+    steelers: 'PIT', '49ers': 'SF', niners: 'SF', seahawks: 'SEA', buccaneers: 'TB', bucs: 'TB', titans: 'TEN',
+    commanders: 'WAS' },
+  MLB: { diamondbacks: 'ARI', 'd-backs': 'ARI', dbacks: 'ARI', braves: 'ATL', orioles: 'BAL', 'red sox': 'BOS',
+    cubs: 'CHC', 'white sox': 'CWS', reds: 'CIN', guardians: 'CLE', rockies: 'COL', tigers: 'DET', astros: 'HOU',
+    royals: 'KC', angels: 'LAA', dodgers: 'LAD', marlins: 'MIA', brewers: 'MIL', twins: 'MIN', mets: 'NYM',
+    yankees: 'NYY', athletics: 'ATH', "a's": 'ATH', phillies: 'PHI', pirates: 'PIT', padres: 'SD', giants: 'SF',
+    mariners: 'SEA', cardinals: 'STL', rays: 'TB', rangers: 'TEX', 'blue jays': 'TOR', jays: 'TOR',
+    nationals: 'WSH', nats: 'WSH' },
+  NHL: { ducks: 'ANA', bruins: 'BOS', sabres: 'BUF', flames: 'CGY', hurricanes: 'CAR', canes: 'CAR',
+    blackhawks: 'CHI', avalanche: 'COL', avs: 'COL', 'blue jackets': 'CBJ', stars: 'DAL', 'red wings': 'DET',
+    oilers: 'EDM', panthers: 'FLA', kings: 'LAK', wild: 'MIN', canadiens: 'MTL', habs: 'MTL', predators: 'NSH',
+    preds: 'NSH', devils: 'NJD', islanders: 'NYI', rangers: 'NYR', senators: 'OTT', sens: 'OTT', flyers: 'PHI',
+    penguins: 'PIT', pens: 'PIT', sharks: 'SJS', kraken: 'SEA', blues: 'STL', lightning: 'TBL', bolts: 'TBL',
+    'maple leafs': 'TOR', leafs: 'TOR', mammoth: 'UTA', canucks: 'VAN', 'golden knights': 'VGK', knights: 'VGK',
+    capitals: 'WSH', caps: 'WSH', jets: 'WPG' },
+  Soccer: { arsenal: 'ARS', 'aston villa': 'AVL', villa: 'AVL', bournemouth: 'BOU', brentford: 'BRE', brighton: 'BHA',
+    burnley: 'BUR', chelsea: 'CHE', 'crystal palace': 'CRY', palace: 'CRY', everton: 'EVE', fulham: 'FUL',
+    leeds: 'LEE', 'leeds united': 'LEE', liverpool: 'LIV', 'manchester city': 'MCI', 'man city': 'MCI',
+    'manchester united': 'MUN', 'man united': 'MUN', 'man utd': 'MUN', newcastle: 'NEW', 'newcastle united': 'NEW',
+    'nottingham forest': 'NFO', forest: 'NFO', sunderland: 'SUN', tottenham: 'TOT', 'tottenham hotspur': 'TOT',
+    spurs: 'TOT', 'west ham': 'WHU', 'west ham united': 'WHU', wolves: 'WOL', wolverhampton: 'WOL',
+    'real madrid': 'RMA', barcelona: 'BAR', 'atletico madrid': 'ATM', atletico: 'ATM', 'bayern munich': 'BAY',
+    bayern: 'BAY', dortmund: 'BVB', 'borussia dortmund': 'BVB', psg: 'PSG', 'paris saint-germain': 'PSG',
+    inter: 'INT', 'inter milan': 'INT', juventus: 'JUV', 'ac milan': 'MIL', milan: 'MIL', napoli: 'NAP' }
+};
+function teamTag(sport, team) {
+  const t = String(team || '').toLowerCase().replace(/[.]/g, '').replace(/\s+/g, ' ').trim();
+  if (!t) return '';
+  const lists = TEAM_ABBR[sport] ? [TEAM_ABBR[sport]] : Object.values(TEAM_ABBR);
+  for (const list of lists) {
+    if (list[t]) return list[t];
+    // "Houston Rockets" → "rockets"; longest nickname first so "red sox" wins over "sox"
+    const hit = Object.keys(list).sort((a, b) => b.length - a.length).find(k => t.endsWith(' ' + k));
+    if (hit) return list[hit];
+  }
+  return /^[a-z]{2,4}$/.test(t) ? t.toUpperCase() : String(team).trim();   // typed "HOU" stays HOU; anything else as typed
+}
+
 function describe(f, ctx) {
   let who = f.subject;
   if (who === 'Opponent') who = ctx.opp;
@@ -428,6 +479,8 @@ function readPick(r, seg, ctx) {
   } else if (p === 'OOT Prop') {
     const f = readFields(r, p);
     sport = f.sport; f.subject = '';
+    const tag = teamTag(f.sport, f.team);                           // "A. Thompson (HOU) Over 17.5 Points"
+    if (tag && f.name) f.name = `${f.name} (${tag})`;
     text = describe(f, ctx);
   } else {
     text = describe(readFields(r, p), ctx);
