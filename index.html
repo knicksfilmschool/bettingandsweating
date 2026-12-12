@@ -515,7 +515,16 @@ function buildGames(rows) {
     out.push({ game, picker: g(r, 'Name'), picks, graded, idx: idx < 0 ? 999 : idx,
       pts: picks.reduce((a, p) => a + p.pts, 0), profit: picks.reduce((a, p) => a + p.profit, 0) });
   });
-  return out.sort((a, b) => a.idx - b.idx);
+  // Order by the date in the game label ("12/6 vs Washington Wizards"), so games added
+  // outside the built-in schedule (e.g. NBA Cup knockout games) still land in date order.
+  // Oct-Dec are this calendar year, Jan-Jun the next one.
+  const key = gm => {
+    const m = String(gm.game).match(/^(\d{1,2})\/(\d{1,2})\b/);
+    if (!m) return 100000 + gm.idx;
+    const mo = +m[1], d = +m[2];
+    return (mo >= 7 ? 0 : 10000) + mo * 100 + d;
+  };
+  return out.sort((a, b) => key(a) - key(b) || a.idx - b.idx);
 }
 
 /* ---------- stats ---------- */
