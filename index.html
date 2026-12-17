@@ -495,6 +495,14 @@ function readPick(r, seg, ctx) {
     stake: stakeFor(p), pts: result === 'win' ? seg.pts : 0, profit: profitFor(result, eff, stakeFor(p)) };
 }
 
+/* Sort key from the game's own date ("12/10 @ Charlotte Hornets"), so games missing from GAMES
+   (NBA Cup games added mid-season, for example) still land in date order. Oct-Dec = first year of the season. */
+function gameOrder(game) {
+  const m = String(game).match(/^(\d{1,2})\/(\d{1,2})/);
+  if (!m) { const i = GAMES.indexOf(game); return i < 0 ? 99999 : i; }
+  const mo = +m[1], d = +m[2];
+  return (mo >= 9 ? 0 : 12) * 100 + mo * 100 + d;
+}
 function buildGames(rows) {
   const byGame = new Map(), seen = new Map();
   rows.forEach((r, i) => {
@@ -511,8 +519,7 @@ function buildGames(rows) {
     const ctx = { opp, matchup: `Knicks/${opp}` };
     const picks = SEGMENTS.map(seg => readPick(r, seg, ctx));
     const graded = picks.filter(p => ['win', 'loss', 'push', 'void'].includes(p.result)).length;
-    const idx = GAMES.indexOf(game);
-    out.push({ game, picker: g(r, 'Name'), picks, graded, idx: idx < 0 ? 999 : idx,
+    out.push({ game, picker: g(r, 'Name'), picks, graded, idx: gameOrder(game),
       pts: picks.reduce((a, p) => a + p.pts, 0), profit: picks.reduce((a, p) => a + p.profit, 0) });
   });
   return out.sort((a, b) => a.idx - b.idx);
