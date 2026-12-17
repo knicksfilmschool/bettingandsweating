@@ -270,12 +270,12 @@ const GAMES = [
   "4/11 vs Indiana Pacers"
 ];
 const SEGMENTS = [
-  { key: 'Knicks Game',  label: 'Spread, ML or Total', pts: 1 },
+  { key: 'Knicks Game',  label: 'Side or Total',       pts: 1 },
   { key: 'Opp Bet',      label: 'Opp bet',             pts: 2 },
   { key: 'Parlay',       label: 'Parlay',              pts: 3 },
   { key: 'Home Run',     label: 'Home run',            pts: 4 },
   { key: 'Best Bet',     label: 'Best bet',            pts: 5 },
-  { key: 'OOT Game',     label: 'Out-of-town game',    pts: 1 },
+  { key: 'OOT Game',     label: 'OOT Side or Total',   pts: 1 },
   { key: 'OOT Prop',     label: 'Out-of-town prop',    pts: 1 }
 ];
 const MAX_PTS = SEGMENTS.reduce((a, s) => a + s.pts, 0);
@@ -287,7 +287,7 @@ const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': 
 const g = (r, k) => String(r[k] ?? '').trim();
 const field = (r, p, name) => g(r, p + ': ' + name);
 /* Older sheets used "Opponent Bet" and "Bet"; newer ones use "Opp Bet" and "Bet Type". */
-const normHeader = h => String(h).trim().replace(/^Opponent Bet:/, 'Opp Bet:').replace(/^Result: Opponent Bet$/, 'Result: Opp Bet').replace(/: Bet$/, ': Bet Type');
+const normHeader = h => String(h).trim().replace(/^Opponent Bet:/, 'Opp Bet:').replace(/^Result: Opponent Bet$/, 'Result: Opp Bet').replace(/^Result: Side or Total$/, 'Result: Knicks Game').replace(/^Result: OOT Side or Total$/, 'Result: OOT Game').replace(/^OOT Side or Total:/, 'OOT Game:').replace(/: Bet$/, ': Bet Type');
 /* The sheet's header row can revert to the form's short question titles ("Subject", "Bet Type", "Line")
    whenever the form is edited, including the nightly Game list update. This works out which section each
    short header belongs to from the order the form lays them out in, so the labels never matter. */
@@ -515,16 +515,7 @@ function buildGames(rows) {
     out.push({ game, picker: g(r, 'Name'), picks, graded, idx: idx < 0 ? 999 : idx,
       pts: picks.reduce((a, p) => a + p.pts, 0), profit: picks.reduce((a, p) => a + p.profit, 0) });
   });
-  // Order by the date in the game label ("12/6 vs Washington Wizards"), so games added
-  // outside the built-in schedule (e.g. NBA Cup knockout games) still land in date order.
-  // Oct-Dec are this calendar year, Jan-Jun the next one.
-  const key = gm => {
-    const m = String(gm.game).match(/^(\d{1,2})\/(\d{1,2})\b/);
-    if (!m) return 100000 + gm.idx;
-    const mo = +m[1], d = +m[2];
-    return (mo >= 7 ? 0 : 10000) + mo * 100 + d;
-  };
-  return out.sort((a, b) => key(a) - key(b) || a.idx - b.idx);
+  return out.sort((a, b) => a.idx - b.idx);
 }
 
 /* ---------- stats ---------- */
